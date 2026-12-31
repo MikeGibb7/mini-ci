@@ -9,9 +9,9 @@ function load_pipeline(string $repoPath): array
     $stages = [];
     foreach ($data['stages'] ?? [] as $stage) {
         $stages[] = [
-            'name' => (string)$stage['name']
-            'cmd' => (string)$stage['cmd']
-            'timeout_sec' = (string)($stage['timeout_sec'] ?? 120),
+            'name' => (string)$stage['name'],
+            'cmd' => (string)$stage['cmd'],
+            'timeout_sec' => (string)($stage['timeout_sec'] ?? 120),
         ];
     }
 
