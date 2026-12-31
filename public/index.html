@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini CI</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        form {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #f8fafc;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            background: #3b82f6;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 1rem;
+            align-items: start;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Mini CI</h1>
+
+    <form id="queue-form">
+        <input name="repo_path" value="C:/Users/mikeg/githubProjects/mini-ci" placeholder="Repo path" required />
+        <input name="commit_ref" value="HEAD" placeholder="Commit ref" style="max-width: 120px;" />
+        <button type="submit">Queue Run</button>
+    </form>
+
+    <div class="layout">
+        <run-list id="runs"></run-list>
+        <log-viewer id="logs"></log-viewer>
+    </div>
+
+    <script type="module">
+        import './components/run-list.js';
+        import './components/log-viewer.js';
+
+        const form = document.querySelector('#queue-form');
+        const runList = document.querySelector('#runs');
+        const logViewer = document.querySelector('#logs');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(form));
+            await fetch('/api/runs.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            });
+            runList.refresh();
+        });
+
+        runList.addEventListener('run-selected', (e) => {
+            logViewer.loadRun(e.detail.runId);
+        });
+    </script>
+</body>
+
+</html>

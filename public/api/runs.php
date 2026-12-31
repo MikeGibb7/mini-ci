@@ -10,7 +10,15 @@ $pdo = get_db();
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
-    $runs = $pdo->query('SELECT * FROM runs ORDER BY id DESC LIMIT 50')->fetchAll();
+    if (isset($_GET['run_id'])) {
+        $runId = (int)$_GET['run_id'];
+        $stmt = $pdo->prepare('SELECT * FROM stages WHERE run_id = :id ORDER BY id ASC');
+        $stmt->execute([':id' => $runId]);
+        echo json_encode(['stages' => $stmt->fetchAll()]);
+        exit;
+    }
+
+    $runs = $pdo->query('SELECT * FROM runs ORDER BY id DESC')->fetchAll();
     echo json_encode(['runs' => $runs]);
     exit;
 }
