@@ -38,15 +38,16 @@ if ($method === 'POST') {
     $runId = $pdo->lastInsertId();
     
     $stageStmt = $pdo->prepare(
-        'INSERT INTO stages (run_id, name, status, log_path) VALUES (:run_id, :name, :status, :log_path)'
+        'INSERT INTO stages (run_id, name, status, exit_code, log_path) VALUES (:run_id, :name, :status, :exit_code, :log_path)'
     );
 
     foreach ($pipeline['stages'] as $i => $stage) {
-        $logPath = dirname(__DIR__, 2) . '/data/logs/run-{$runId}-stage-{$i}.log';
+        $logPath = dirname(__DIR__, 2) . "/data/logs/run-{$runId}-stage-{$i}.log";
         $stageStmt->execute([
         ':run_id' => $runId,
         ':name' => $stage['name'],
         ':status' => 'pending',
+        ':exit_code' => 0,
         ':log_path' => $logPath,
         ]);
     }

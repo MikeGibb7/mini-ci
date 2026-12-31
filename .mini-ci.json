@@ -1,0 +1,14 @@
+{
+    "stages": [
+        {
+            "name": "lint",
+            "cmd": "php -l src/db.php",
+            "timeout_sec": 30
+        },
+        {
+            "name": "echo-test",
+            "cmd": "echo build passed",
+            "timeout_sec": 30
+        }
+    ]
+}

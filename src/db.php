@@ -23,7 +23,7 @@ function get_db(): PDO{
       run_id INTEGER NOT NULL,
       name TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending',
-      exit_code INTEGER NOT NULL,
+      exit_code INTEGER NOT NULL DEFAULT 0,
       log_path TEXT NOT NULL,
       FOREIGN KEY (run_id) REFERENCES runs(id) ON DELETE CASCADE
     );

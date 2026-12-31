@@ -56,6 +56,7 @@
         <input name="repo_path" value="C:/Users/mikeg/githubProjects/mini-ci" placeholder="Repo path" required />
         <input name="commit_ref" value="HEAD" placeholder="Commit ref" style="max-width: 120px;" />
         <button type="submit">Queue Run</button>
+        <button type="run">Run Worker</button>
     </form>
 
     <div class="layout">
@@ -81,6 +82,14 @@
             });
             runList.refresh();
         });
+
+        // form.addEventListener('run', async (e) => {
+        //     e.preventDefault();
+        //     const data = Object.fromEntries(new FormData(form));
+        //     await php worker\runner.php;
+        //     runList.refresh();
+        // });
+
 
         runList.addEventListener('run-selected', (e) => {
             logViewer.loadRun(e.detail.runId);
