@@ -1,14 +1,19 @@
 {
     "stages": [
         {
-            "name": "lint",
-            "cmd": "php -l src/db.php",
+            "name": "php-syntax",
+            "cmd": "php -r \"$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('.')); foreach ($it as $f) { if ($f->isFile() && $f->getExtension() === 'php') { $out = []; $code = 0; exec('php -l ' . escapeshellarg($f->getPathname()), $out, $code); if ($code !== 0) { echo implode(PHP_EOL, $out) . PHP_EOL; exit($code); } } } echo 'All PHP files OK' . PHP_EOL;\"",
             "timeout_sec": 30
         },
         {
-            "name": "echo-test",
-            "cmd": "echo build passed",
-            "timeout_sec": 30
+            "name": "manifest-json",
+            "cmd": "php -r \"$raw = file_get_contents('.mini-ci.json'); $d = json_decode($raw, true); if (json_last_error() !== JSON_ERROR_NONE || empty($d['stages'])) { fwrite(STDERR, 'Invalid .mini-ci.json' . PHP_EOL); exit(1); } echo 'Manifest OK (' . count($d['stages']) . ' stages)' . PHP_EOL;\"",
+            "timeout_sec": 15
+        },
+        {
+            "name": "worker-dry-check",
+            "cmd": "php -l worker/runner.php && php -l public/api/runs.php && php -l public/api/logs.php && php -l public/api/run-worker.php",
+            "timeout_sec": 15
         }
     ]
 }

@@ -67,6 +67,38 @@ try {
         }
 
         fclose($pipes[0]);
+
+        $timeoutSec = (int)($spec['timeout_sec'] ?? 120);
+        $startedAt = time();
+        $timedOut = false;
+
+        while (true) {
+            $statusInfo = proc_get_status($process);
+            if (!$statusInfo['running']) {
+                $exitCode = (int)$statusInfo['exitcode'];
+                break;
+            }
+            if ((time() - $startedAt) >= $timeoutSec) {
+                $timedOut = true;
+                proc_terminate($process);
+                usleep(200000);
+                $statusInfo = proc_get_status($process);
+                if ($statusInfo['running']) {
+                    $pid = (int)$statusInfo['pid'];
+                    if (DIRECTORY_SEPARATOR === '\\' && $pid > 0) {
+                        exec("taskkill /PID {$pid} /T /F");
+                    }
+                }
+                $exitCode = 124;
+                break;
+            }
+            usleep(100000);
+        }
+
+        if ($timedOut) {
+            file_put_contents($logPath, "\n[mini-ci] Stage timed out after {$timeoutSec}s\n", FILE_APPEND);
+        }
+
         $exitCode = (int)proc_close($process);
 
         $status = $exitCode === 0 ? 'passed' : 'failed';
