@@ -56,7 +56,7 @@
         <input name="repo_path" value="C:/Users/mikeg/githubProjects/mini-ci" placeholder="Repo path" required />
         <input name="commit_ref" value="HEAD" placeholder="Commit ref" style="max-width: 120px;" />
         <button type="submit">Queue Run</button>
-        <button type="run">Run Worker</button>
+        <button type="button" id="run-worker">Run Worker</button>
     </form>
 
     <div class="layout">
@@ -71,6 +71,7 @@
         const form = document.querySelector('#queue-form');
         const runList = document.querySelector('#runs');
         const logViewer = document.querySelector('#logs');
+        const runWorkerBtn = document.querySelector('#run-worker');
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -83,12 +84,17 @@
             runList.refresh();
         });
 
-        // form.addEventListener('run', async (e) => {
-        //     e.preventDefault();
-        //     const data = Object.fromEntries(new FormData(form));
-        //     await php worker\runner.php;
-        //     runList.refresh();
-        // });
+        runWorkerBtn.addEventListener('click', async () => {
+            runWorkerBtn.disabled = true;
+            try {
+                const res = await fetch('/api/run-worker.php', { method: 'POST' });
+                if (res.ok) {
+                    setTimeout(() => runList.refresh(), 500);
+                }
+            } finally {
+                setTimeout(() => { runWorkerBtn.disabled = false; }, 1000);
+            }
+        });
 
 
         runList.addEventListener('run-selected', (e) => {
